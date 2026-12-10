@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>2027 미얀마 선교팀 묵상 페이지</title>
 <meta property="og:title" content="2027 미얀마 선교팀 묵상 페이지">
-<meta property="og:description" content="평일 하루 1장, 사도행전과 로마서를 함께 읽고 묵상과 개인 기도를 나눠요.">
+<meta property="og:description" content="평일 하루 1장, 사도행전·로마서·히브리서를 함께 읽고 묵상과 개인 기도를 나눠요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -207,7 +207,7 @@ details.plain[open] summary{margin-bottom:12px}
   <section class="screen" data-screen="1">
     <div class="dday"><span id="ddayLabel">선교 출발</span><b id="ddayNum">D-116</b><span id="ddayDate">2027년 2월 5일 (금)</span></div>
     <header class="hero">
-      <p class="eyebrow" id="eyebrow">선교팀 · 사도행전 → 로마서 · 44장</p>
+      <p class="eyebrow" id="eyebrow">선교팀 · 사도행전 → 히브리서 · 57장</p>
       <p class="bookname" id="bookname">사도행전</p>
       <h1 class="chap" id="chap">1<small>장</small></h1>
       <p class="sub" id="sub">10월 12일 (월) · 1일째 / 44일</p>
@@ -230,10 +230,11 @@ details.plain[open] summary{margin-bottom:12px}
     <section class="card">
       <h2>함께 지키는 약속</h2>
       <ul class="rules">
-        <li>평일 하루 1장, 사도행전과 로마서 총 44장을 모두 읽고 인증해야 완주예요.</li>
+        <li>평일 하루 1장, 사도행전·로마서·히브리서 총 57장을 모두 읽고 인증해야 완주예요.</li>
         <li>밀린 장은 반드시 채워주세요. 오래된 장부터 순서대로 읽어요.</li>
         <li>토·주일은 밀린 장을 채우는 날이에요.</li>
-        <li>로마서는 하루에 최대 2장까지 등록할 수 있어요. 사도행전 밀린 장은 제한 없이 한 번에 채울 수 있어요.</li>
+        <li>12/11(금)과 12/25(성탄절)도 쉬는 날이에요. 밀린 장을 채워주세요.</li>
+        <li>로마서·히브리서는 하루에 최대 2장까지 등록할 수 있어요. 사도행전 밀린 장은 제한 없이 한 번에 채울 수 있어요.</li>
         <li>큐티는 말씀을 충분히 묵상하며 자신의 삶에 적용하고, 개인적인 깨달음과 진솔한 기도문을 담아 정성껏 작성해 주시기를 소망합니다.</li>
       </ul>
     </section>
@@ -312,7 +313,7 @@ details.plain[open] summary{margin-bottom:12px}
 
     <section class="card" id="checkCard">
       <div class="row between"><h2>내 큐티 등록</h2><span class="hint" id="checkHint"></span></div>
-      <p class="notice" id="capNote" hidden>오늘 로마서는 2장까지 등록했어요. 남은 장은 내일 이어서 써주세요 🙏 (사도행전 밀린 장은 계속 쓸 수 있어요)</p>
+      <p class="notice" id="capNote" hidden>오늘 로마서·히브리서는 2장까지 등록했어요. 남은 장은 내일 이어서 써주세요 🙏 (사도행전 밀린 장은 계속 쓸 수 있어요)</p>
       <form id="checkForm" style="display:flex;flex-direction:column;gap:12px">
         <label for="chapSel">읽은 장<select id="chapSel"></select></label>
         <p class="hint" id="selInfo"></p>
@@ -379,6 +380,7 @@ details.plain[open] summary{margin-bottom:12px}
 const BOOKS=[
  {name:"사도행전",short:"행",code:"act",v:[26,47,26,37,42,15,60,40,43,48,30,25,52,28,41,40,34,28,41,38,40,30,35,27,27,32,44,31]},
  {name:"로마서",short:"롬",code:"rom",v:[32,29,31,25,21,23,25,39,33,21,36,21,14,23,33,27]},
+ {name:"히브리서",short:"히",code:"heb",v:[14,18,19,16,14,20,28,13,28,39,40,29,25]},
 ];
 const GROUPS=["1조","2조","3조","4조"];
 const PLAN=[];BOOKS.forEach((b,bi)=>b.v.forEach((_,ci)=>PLAN.push({b:bi,c:ci+1})));
@@ -400,18 +402,20 @@ let delPending=null, gridFilter="all", adminKey=null, live=false, editing=false,
 
 function parse(s){const[y,m,d]=String(s).split("-").map(Number);return new Date(y,(m||1)-1,d||1)}
 function wk(d){const w=d.getDay();return w===0||w===6}
+const OFF=["2026-12-11","2026-12-25"]; // 평일이지만 쉬는 날 (밀린 장 채우는 날)
+function off(d){return wk(d)||OFF.includes(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))}
 function fmt(d){return (d.getMonth()+1)+"월 "+d.getDate()+"일 ("+WD[d.getDay()]+")"}
 const md=d=>(d.getMonth()+1)+"/"+d.getDate()+"("+WD[d.getDay()]+")";
 function today(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())}
 function info(){
   const s=parse(cfg.startDate), t=today();
-  if(t<s){let first=new Date(s);while(wk(first))first.setDate(first.getDate()+1);return{n:0,before:true,first}}
+  if(t<s){let first=new Date(s);while(off(first))first.setDate(first.getDate()+1);return{n:0,before:true,first}}
   let n=0;const d=new Date(s);let g=0;
-  while(d<=t&&g<2000){if(!wk(d))n++;d.setDate(d.getDate()+1);g++}
-  return{n,rest:wk(t),done:n>TOTAL||(n===TOTAL&&wk(t))};
+  while(d<=t&&g<2000){if(!off(d))n++;d.setDate(d.getDate()+1);g++}
+  return{n,rest:off(t),done:n>TOTAL||(n===TOTAL&&off(t))};
 }
 let dateCache={};
-function dateOf(k){const key=cfg.startDate+":"+k;if(dateCache[key])return dateCache[key];const d=parse(cfg.startDate);let n=0,g=0;while(g<2000){if(!wk(d)){n++;if(n===k)break}d.setDate(d.getDate()+1);g++}return dateCache[key]=new Date(d)}
+function dateOf(k){const key=cfg.startDate+":"+k;if(dateCache[key])return dateCache[key];const d=parse(cfg.startDate);let n=0,g=0;while(g<2000){if(!off(d)){n++;if(n===k)break}d.setDate(d.getDate()+1);g++}return dateCache[key]=new Date(d)}
 function state(){
   const i=info();const cur=Math.min(Math.max(i.n,0),TOTAL);
   const todayK=(!i.before&&!i.rest&&i.n>=1&&i.n<=TOTAL)?i.n:null;
@@ -544,7 +548,7 @@ function renderCheck(st){
   const capped=registered()&&dailyCapped(+sel.value);
   const can=live&&registered()&&max>0&&!capped;
   $("checkForm").querySelectorAll("textarea,input,select,button").forEach(x=>x.disabled=x.id==="chapSel"?!(live&&registered()&&max>0):!can);
-  $("checkHint").textContent=max===0?"시작일부터 등록할 수 있어요":capped?"오늘 로마서 "+DAILY_MAX+"장 등록 완료":"";
+  $("checkHint").textContent=max===0?"시작일부터 등록할 수 있어요":capped?"오늘 "+DAILY_MAX+"장 등록 완료":"";
   $("capNote").hidden=!capped;
   const k=+sel.value, si=$("selInfo");si.textContent="";
   if(k){si.append(verses(k)+"절, 약 "+mins(k)+"분 · ");const a=el("a",null,label(k)+" 본문 열기 (개역개정)");a.href=bible(k);a.target="_blank";a.rel="noopener";a.style.color="var(--sea)";a.style.fontWeight="600";si.append(a)}
@@ -678,7 +682,7 @@ function renderFeed(st){
     const rest=myList(st);
     t.hidden=false;t.append(el("b",null,label(toastK)+" 등록 완료"));
     t.append(el("span",null,rest.length?"아직 읽을 장이 "+rest.length+"개 남았어요. 다른 사람들 큐티를 읽고 이어서 써주세요.":"오늘까지 모두 읽었어요. 다른 사람들 큐티를 천천히 읽어보세요."));
-    if(rest.length&&dailyCapped(rest[0])){t.append(el("span",null,"오늘 로마서는 "+DAILY_MAX+"장까지 썼어요. 남은 장은 내일 이어서 써주세요."))}else if(rest.length){const b=el("button","btn sail",label(rest[0])+" 이어서 쓰기");b.type="button";b.style.alignSelf="flex-start";b.addEventListener("click",()=>{pinned=rest[0];go(3)});t.append(b)}
+    if(rest.length&&dailyCapped(rest[0])){t.append(el("span",null,"오늘 로마서·히브리서는 "+DAILY_MAX+"장까지 썼어요. 남은 장은 내일 이어서 써주세요."))}else if(rest.length){const b=el("button","btn sail",label(rest[0])+" 이어서 쓰기");b.type="button";b.style.alignSelf="flex-start";b.addEventListener("click",()=>{pinned=rest[0];go(3)});t.append(b)}
   }else t.hidden=true;
   $("goQT4").textContent=registered()?"내 큐티 쓰러 가기":"이름 등록하고 큐티 쓰기";
 }
@@ -824,7 +828,7 @@ $("copyBtn").addEventListener("click",async()=>{
 $("checkForm").addEventListener("submit",async ev=>{
   ev.preventDefault();if(!live||!registered())return;
   const k=+$("chapSel").value;
-  if(dailyCapped(k)){$("checkMsg").textContent="오늘 로마서는 "+DAILY_MAX+"장까지 등록했어요. 남은 장은 내일 이어서 써주세요.";return}const verse=$("verse").value.trim();
+  if(dailyCapped(k)){$("checkMsg").textContent="오늘 로마서·히브리서는 "+DAILY_MAX+"장까지 등록했어요. 남은 장은 내일 이어서 써주세요.";return}const verse=$("verse").value.trim();
   if(!verse){$("checkMsg").textContent="마음에 남은 한 문장을 적어주세요.";return}
   const entry={verse,prayer:$("prayer").value.trim(),ts:Date.now()};
   $("checkBtn").disabled=true;$("checkMsg").textContent="";
