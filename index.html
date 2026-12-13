@@ -177,7 +177,7 @@ table.g td.cnt{font-family:var(--f-mono);font-size:12px;color:var(--muted);paddi
 .grow .gm{font-size:12px;color:var(--muted);grid-column:2/4}
 .grow.all{background:var(--card)}
 .grow:focus-visible{outline:2px solid var(--sail);outline-offset:2px}
-.mrow{display:grid;grid-template-columns:44px 1fr auto auto;gap:8px;align-items:center;padding-block:8px;border-top:1px solid var(--line)}
+.mrow{display:grid;grid-template-columns:72px 1fr auto auto;gap:8px;align-items:center;padding-block:8px;border-top:1px solid var(--line)}
 .mrow:first-child{border-top:0}
 .mrow .nm2{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mrow .btn{padding:6px 10px;font-size:13px}
@@ -258,7 +258,7 @@ details.plain[open] summary{margin-bottom:12px}
           </form>
           <section style="display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid var(--line)">
             <div class="row between"><h3 style="font-size:14px">등록자 관리</h3><span class="hint num" id="mgrCount"></span></div>
-            <p class="hint">삭제하면 그 사람의 큐티 기록도 함께 지워지고 되돌릴 수 없어요.</p>
+            <p class="hint">왼쪽 칸에서 조를 고르면 바로 바뀌어요. 삭제하면 그 사람의 큐티 기록도 함께 지워지고 되돌릴 수 없어요.</p>
             <div id="mgrList"></div>
             <p class="msg" id="mgrMsg"></p>
           </section>
@@ -694,7 +694,18 @@ function renderManager(){
   for(const id of ids){
     const n=Object.keys(members[id].checkins||{}).length;
     const r=el("div","mrow");
-    r.append(el("span","pill sail",gOf(id)||"-"));
+    const gs=el("select");gs.setAttribute("aria-label",nm(id)+" 조 변경");gs.style.cssText="padding:6px 4px;font-size:13px;min-width:0;width:100%";
+    if(!GROUPS.includes(gOf(id))){const o=el("option",null,"조 없음");o.value="";gs.append(o)}
+    for(const g of GROUPS){const o=el("option",null,g);o.value=g;gs.append(o)}
+    gs.value=GROUPS.includes(gOf(id))?gOf(id):"";
+    gs.addEventListener("change",async()=>{
+      const g=gs.value,who=nm(id),msg=$("mgrMsg");if(!g)return;
+      gs.disabled=true;msg.className="msg";msg.textContent=who+" 님을 "+g+"로 옮기는 중이에요…";
+      try{apply(await api("setGroup",adminKey,id,g));msg.className="msg ok";msg.textContent=who+" 님을 "+g+"로 옮겼어요."}
+      catch(e){msg.className="msg";msg.textContent="조를 바꾸지 못했어요: "+((e&&e.message)||e)}
+      renderManager();
+    });
+    r.append(gs);
     r.append(el("span","nm2",nm(id)));
     r.append(el("span","hint num",n+"장"));
     const b=el("button","btn danger","삭제");b.type="button";b.setAttribute("aria-label",nm(id)+" 삭제");
